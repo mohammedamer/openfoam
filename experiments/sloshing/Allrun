@@ -1,5 +1,5 @@
-#!/bin/sh
-set -eu
+#!/bin/bash
+set -euo pipefail
 export LC_ALL=C
 
 usage() {
@@ -77,4 +77,5 @@ run blockMesh
 run checkMesh
 run setFields
 touch sloshing.foam
-run interFoam
+printf 'Running interFoam in %s\n' "$PWD"
+interFoam 2>&1 | tee log.interFoam

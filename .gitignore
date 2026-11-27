@@ -1,1 +1,3 @@
 /experiments/*/runs/
+*.ign
+*.ign.sh
