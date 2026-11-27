@@ -35,6 +35,13 @@ uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/basel
 
 The output is `plume.mp4` in the run directory. The animation uses a fixed 293–423 K color scale and overlays velocity arrows. Use `--fps 25` for half-speed playback, `--tmax 350` to bring out cooler parts of the plume, or `--no-arrows` for a temperature-only view.
 
+The repository README uses a temperature-only GIF with one frame per 0.1 simulated seconds. To generate a fresh copy in the run directory, use a `.gif` output path.
+
+```sh
+uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/baseline \
+  --stride 5 --fps 8 --no-arrows --output experiments/buoyant-plume/runs/baseline/plume.gif
+```
+
 Use `T` for the temperature field and `U` to see the circulation. The snapshot interval is 0.02 s. Look for the plume to keep rising after the inlet closes at 0.5 s and spread sideways once it reaches the lid.
 
 The `inletMassFlux` function writes the sum of `phi` over the injector patch in kg/s. Negative values mean mass is entering. The `gasMass` function writes the volume integral of density in kg. Compare the increase in gas mass to the time integral of the inward flux, and check that gas mass stays approximately constant after shutoff. Pressure is available as the absolute field `p`.
