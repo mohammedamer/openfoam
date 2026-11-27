@@ -18,4 +18,20 @@ The near-resonance example keeps peak acceleration close to the baseline value a
 
 ## Inspect
 
-Open `runs/<name>/sloshing.foam` in ParaView. View the `alpha.water = 0.5` contour, using cell-to-point interpolation if needed. Compare surface height near opposite end walls using probes that follow the tank, or subtract its prescribed x displacement from the coordinates. Check that the unforced surface stays close to 0.3 m and that the domain-average water fraction reported in `log.interFoam` stays close to 0.75. For a quantitative frequency sweep, compare end-wall surface amplitudes after the startup transient and check their sensitivity to mesh and time-step refinement.
+From the repository root, render a finished run with Python and `uv`. MP4 output uses `ffmpeg` on your PATH.
+
+```sh
+uv sync
+uv run experiments/sloshing/animate.py experiments/sloshing/runs/baseline
+```
+
+This writes `sloshing.mp4` inside the run directory. The side view shows the moving tank and the water surface, with measured tank displacement below. Use `--tank-frame` to keep the tank centered or `--fps 10` for half-speed playback of the baseline.
+
+For a short GIF preview, keep every second snapshot and limit the frame count.
+
+```sh
+uv run experiments/sloshing/animate.py experiments/sloshing/runs/baseline \
+  --stride 2 --max-frames 40 --output experiments/sloshing/runs/baseline/preview.gif
+```
+
+The animation draws the `alpha.water = 0.5` contour. Compare surface height near opposite end walls using probes that follow the tank, or subtract its prescribed x displacement from the coordinates. Check that the unforced surface stays close to 0.3 m and that the domain-average water fraction reported in `log.interFoam` stays close to 0.75. For a quantitative frequency sweep, compare end-wall surface amplitudes after the startup transient and check their sensitivity to mesh and time-step refinement.
