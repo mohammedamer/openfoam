@@ -1,0 +1,23 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    object p_rgh;
+}
+
+dimensions [1 -1 -2 0 0 0 0];
+internalField uniform 2937.2544;
+
+boundaryField
+{
+    tank
+    {
+        type fixedFluxPressure;
+        value uniform 2937.2544;
+    }
+    frontAndBack
+    {
+        type empty;
+    }
+}

@@ -1,0 +1,80 @@
+#!/bin/sh
+set -eu
+export LC_ALL=C
+
+usage() {
+    printf 'Usage: %s RUN_NAME [AMPLITUDE_M [FREQUENCY_HZ [END_TIME_S]]]\n' "$0"
+}
+
+if [ "${1:-}" = "--help" ]; then
+    usage
+    exit 0
+fi
+if [ "$#" -lt 1 ] || [ "$#" -gt 4 ]; then
+    usage >&2
+    exit 2
+fi
+
+name=$1
+amplitude=${2:-0.005}
+frequency=${3:-0.5}
+end_time=${4:-20}
+case "$name" in
+    ''|[!a-zA-Z0-9]*|*[!a-zA-Z0-9_.-]*)
+        printf 'Run name must start with an alphanumeric character and contain only letters, digits, dots, underscores, or hyphens.\n' >&2
+        exit 2 ;;
+esac
+if ! omega=$(awk -v a="$amplitude" -v f="$frequency" -v t="$end_time" '
+    BEGIN {
+        number = "^([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$"
+        if (a !~ number || f !~ number || t !~ number ||
+            (a + 0) < 0 || (f + 0) <= 0 || (t + 0) <= 0 ||
+            (a + 0) - (a + 0) != 0 || (f + 0) - (f + 0) != 0 ||
+            (t + 0) - (t + 0) != 0) exit 1
+        printf "%.15g", 8 * atan2(1, 1) * f
+    }'); then
+    printf 'Supply a nonnegative amplitude and positive frequency and end time.\n' >&2
+    exit 2
+fi
+
+for cmd in foamDictionary blockMesh checkMesh setFields interFoam; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        printf 'Missing %s. Load the OpenCFD OpenFOAM environment first.\n' "$cmd" >&2
+        exit 1
+    fi
+done
+
+cd "$(dirname "$0")"
+mkdir -p runs
+if ! mkdir "runs/$name"; then
+    exit 1
+fi
+cp -R case/. "runs/$name/"
+cd "runs/$name"
+printf 'OpenFOAM %s\nAmplitude (m): %s\nFrequency (Hz): %s\nEnd time (s): %s\n' \
+    "${WM_PROJECT_VERSION:-unknown}" "$amplitude" "$frequency" "$end_time" > run-info.txt
+
+run() {
+    printf 'Running %s in %s\n' "$1" "$PWD"
+    log="log.$1"
+    if ! "$@" > "$log" 2>&1; then
+        tail -n 30 "$log" >&2
+        exit 1
+    fi
+}
+
+motion=solidBodyCoeffs/oscillatingLinearMotionCoeffs
+if ! {
+    foamDictionary constant/dynamicMeshDict -entry "$motion/amplitude/value" \
+        -set "($amplitude 0 0)" &&
+    foamDictionary constant/dynamicMeshDict -entry "$motion/omega" -set "$omega" &&
+    foamDictionary system/controlDict -entry endTime -set "$end_time"
+} > log.foamDictionary 2>&1; then
+    tail -n 30 log.foamDictionary >&2
+    exit 1
+fi
+run blockMesh
+run checkMesh
+run setFields
+touch sloshing.foam
+run interFoam

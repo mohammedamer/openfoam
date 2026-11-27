@@ -1,0 +1,32 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object dynamicMeshDict;
+}
+
+dynamicFvMesh dynamicMotionSolverFvMesh;
+motionSolverLibs ("libfvMotionSolvers.so");
+motionSolver solidBody;
+
+solidBodyCoeffs
+{
+    solidBodyMotionFunction oscillatingLinearMotion;
+
+    oscillatingLinearMotionCoeffs
+    {
+        omega 3.14159265358979;
+        amplitude
+        {
+            type scale;
+            scale
+            {
+                type halfCosineRamp;
+                start 0;
+                duration 2;
+            }
+            value (0.005 0 0);
+        }
+    }
+}
