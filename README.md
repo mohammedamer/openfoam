@@ -15,6 +15,6 @@ Give each distinct physical setup a directory under `experiments/`. Keep the bas
 
 ## Hot-air injection into a sealed box
 
-A floor slot injects 423 K air into a 0.5 m × 0.5 m box initially at 293 K. The inlet closes at 0.5 s. The GIF shows how the temperature evolves as the plume rises and spreads beneath the lid. [Case setup and run commands](experiments/buoyant-plume/README.md)
+A floor slot injects 423 K air into a 0.5 m × 0.5 m box initially at 293 K. The inlet closes at 0.5 s. The GIF from the 200 × 200 run shows how the temperature evolves as the plume rises and spreads beneath the lid. [Case setup and run commands](experiments/buoyant-plume/README.md)
 
 ![Temperature as hot air rises from the floor slot and spreads beneath the lid](experiments/buoyant-plume/plume.gif)

@@ -1,6 +1,6 @@
 # Hot air injection into a sealed box
 
-A 0.5 m × 0.5 m vertical cross-section starts with still air at 293 K and 101325 Pa. The mesh has a single 0.01 m layer through its depth, so the 20 mm-wide inlet at the center of the floor represents a slot. Gravity acts downward. The ceiling, floor outside the slot, and side walls are insulated and no-slip.
+A 0.5 m × 0.5 m vertical cross-section starts with still air at 293 K and 101325 Pa. The mesh has 200 × 200 cells in the vertical cross-section and one 0.01 m layer through its depth. The cells are 2.5 mm across in the cross-section, and the 20 mm-wide floor slot spans eight cells. Gravity acts downward. The ceiling, floor outside the slot, and side walls are insulated and no-slip.
 
 The inlet injects air at 423 K. The upward velocity ramps from zero to 0.5 m/s over the first 0.05 s, holds until 0.45 s, and ramps back to zero at 0.5 s. The inlet temperature uses the hot value during inward flow and a zero temperature gradient once flow stops. There is no outlet. The injected mass stays inside the box, while the hot air continues to rise and mix during the rest of the 4 s run.
 
@@ -35,11 +35,11 @@ uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/basel
 
 The output is `plume.mp4` in the run directory. The animation uses a fixed 293–423 K color scale and overlays velocity arrows. Use `--fps 25` for half-speed playback, `--tmax 350` to bring out cooler parts of the plume, or `--no-arrows` for a temperature-only view.
 
-The repository README uses a temperature-only GIF with one frame per 0.1 simulated seconds. To generate a fresh copy in the run directory, use a `.gif` output path.
+The repository README uses a temperature-only GIF from the 200 × 200 mesh, with one frame per 0.1 simulated seconds. To generate a fresh copy in the run directory, use a `.gif` output path.
 
 ```sh
-uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/baseline \
-  --stride 5 --fps 8 --no-arrows --output experiments/buoyant-plume/runs/baseline/plume.gif
+uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/mesh-200 \
+  --stride 5 --fps 8 --no-arrows --output experiments/buoyant-plume/runs/mesh-200/plume.gif
 ```
 
 Use `T` for the temperature field and `U` to see the circulation. The snapshot interval is 0.02 s. Look for the plume to keep rising after the inlet closes at 0.5 s and spread sideways once it reaches the lid.
