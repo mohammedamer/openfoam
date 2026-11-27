@@ -1,0 +1,28 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volScalarField;
+    object T;
+}
+
+dimensions [0 0 0 1 0 0 0];
+internalField uniform 293;
+
+boundaryField
+{
+    injector
+    {
+        type inletOutlet;
+        inletValue uniform 423;
+        value uniform 293;
+    }
+    enclosure
+    {
+        type zeroGradient;
+    }
+    frontAndBack
+    {
+        type empty;
+    }
+}

@@ -3,6 +3,7 @@
 | Experiment | Question | Solver target |
 | --- | --- | --- |
 | [Sloshing](experiments/sloshing/README.md) | How does water respond to horizontal harmonic motion in a 75%-full tank? | OpenCFD OpenFOAM v2506, `interFoam` |
+| [Buoyant plume](experiments/buoyant-plume/README.md) | What happens after hot air is injected into a sealed box? | OpenCFD OpenFOAM v2506, `rhoPimpleFoam` |
 
 Load the experiment's OpenFOAM environment, then run its launcher from the repository root.
 

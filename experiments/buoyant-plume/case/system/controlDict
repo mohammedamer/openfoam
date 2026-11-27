@@ -1,0 +1,53 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application rhoPimpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime 4;
+deltaT 0.0005;
+
+adjustTimeStep yes;
+maxCo 0.4;
+maxDeltaT 0.002;
+
+writeControl adjustableRunTime;
+writeInterval 0.02;
+writeFormat binary;
+writePrecision 8;
+timePrecision 8;
+runTimeModifiable no;
+
+functions
+{
+    inletMassFlux
+    {
+        type surfaceFieldValue;
+        libs (fieldFunctionObjects);
+        regionType patch;
+        name injector;
+        operation sum;
+        fields (phi);
+        writeFields false;
+        writeControl timeStep;
+        writeInterval 1;
+    }
+
+    gasMass
+    {
+        type volFieldValue;
+        libs (fieldFunctionObjects);
+        regionType all;
+        operation volIntegrate;
+        fields (rho);
+        writeFields false;
+        writeControl timeStep;
+        writeInterval 1;
+    }
+}

@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+
+if [[ ${1:-} == --help ]]; then
+    printf 'Usage: %s RUN_NAME [--dry-run]\n' "$0"
+    exit 0
+fi
+
+if [[ $# -lt 1 || $# -gt 2 || ! $1 =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ || ( $# -eq 2 && $2 != --dry-run ) ]]; then
+    printf 'Usage: %s RUN_NAME [--dry-run]\n' "$0" >&2
+    exit 2
+fi
+
+for cmd in foamDictionary blockMesh checkMesh rhoPimpleFoam; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        printf 'Missing %s. Load the OpenCFD OpenFOAM environment first.\n' "$cmd" >&2
+        exit 1
+    fi
+done
+
+name=$1
+shift
+cd "$(dirname "$0")"
+mkdir -p runs
+mkdir "runs/$name"
+cp -R case/. "runs/$name/"
+cd "runs/$name"
+printf 'OpenFOAM %s\n' "${WM_PROJECT_VERSION:-unknown}" > run-info.txt
+
+if [[ ${1:-} == --dry-run ]]; then
+    foamDictionary system/controlDict -entry startFrom -set startTime
+    foamDictionary system/controlDict -entry startTime -set 0
+    foamDictionary system/controlDict -entry stopAt -set endTime
+    foamDictionary system/controlDict -entry endTime -set 0.0005
+    foamDictionary system/controlDict -entry deltaT -set 0.0005
+    foamDictionary system/controlDict -entry adjustTimeStep -set no
+fi
+
+for cmd in blockMesh checkMesh; do
+    printf 'Running %s in %s\n' "$cmd" "$PWD"
+    if ! "$cmd" > "log.$cmd" 2>&1; then
+        tail -n 30 "log.$cmd" >&2
+        exit 1
+    fi
+done
+touch plume.foam
+printf 'Running rhoPimpleFoam in %s\n' "$PWD"
+rhoPimpleFoam 2>&1 | tee log.rhoPimpleFoam
