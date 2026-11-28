@@ -36,7 +36,7 @@ uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/basel
 
 The output is `plume.mp4` in the run directory. The animation uses a fixed 293–423 K color scale and overlays velocity arrows. Use `--fps 25` for half-speed playback, `--tmax 350` to bring out cooler parts of the plume, or `--no-arrows` for a temperature-only view.
 
-The repository README GIF shows an earlier pulse run on the same 200 × 200 mesh, with the inlet closing at 0.5 s. To animate a new continuous-inlet run in the run directory, use a `.gif` output path.
+The repository README GIF shows the continuous-inlet 200 × 200 run without velocity arrows. It keeps every fifth snapshot (0.1 s intervals) and plays at 10 fps. To render a GIF from a completed run, use a `.gif` output path.
 
 ```sh
 uv run experiments/buoyant-plume/animate.py experiments/buoyant-plume/runs/baseline \
