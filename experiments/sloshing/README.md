@@ -1,6 +1,6 @@
 # Horizontally forced tank sloshing
 
-The closed tank is 1 m long and 0.4 m high, with initially still water up to 0.3 m and air above it. The mesh uses 160 × 64 cells in the vertical cross-section and one 0.01 m-thick cell in the out-of-plane direction, with empty front and back patches. The tank walls are no-slip. Both phases are incompressible, with laminar transport and surface tension.
+The closed tank is 1 m long and 0.4 m high, with initially still water up to 0.3 m and air above it. The mesh uses 320 × 128 cells in the vertical cross-section and one 0.01 m-thick cell in the out-of-plane direction, with empty front and back patches. The tank walls are no-slip. Both phases are incompressible, with laminar transport and surface tension.
 
 The mesh translates rigidly about its initial centerline at x = 0. Its displacement is `A r(t) sin(2π f t)`, where the half-cosine ramp `r(t)` rises from zero to one over the first 2 s. The mesh moves in the lab frame, so ParaView shows both tank motion and water motion. The baseline uses `A = 0.005 m` and `f = 0.5 Hz`, giving a steady forcing amplitude of about 0.049 m/s².
 
