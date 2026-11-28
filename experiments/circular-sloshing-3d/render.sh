@@ -7,8 +7,8 @@ if [ "$#" -ne 1 ]; then
 fi
 run_dir=$1
 script_dir=$(cd "$(dirname "$0")" && pwd)
-mp4="$run_dir/isometric.mp4"
-gif="$run_dir/isometric.gif"
+mp4="$run_dir/isometric-v2.mp4"
+gif="$run_dir/isometric-v2.gif"
 if [ -e "$mp4" ] || [ -e "$gif" ]; then
     printf 'Output already exists: %s or %s\n' "$mp4" "$gif" >&2
     exit 2
@@ -20,6 +20,6 @@ sleep 2
 export DISPLAY=:99
 python "$script_dir/animate.py" "$run_dir" --output "$mp4" --fps 20
 ffmpeg -hide_banner -loglevel error -i "$mp4" \
-    -filter_complex '[0:v]fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer' \
+    -filter_complex '[0:v]fps=20,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=bayer' \
     -loop 0 "$gif"
 printf 'Saved %s and %s\n' "$mp4" "$gif"
