@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [[ ! "$1" =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || { [ "$#" -eq 2 ] && [ "$2" != '--mesh-only' ]; }; then
+    printf 'Usage: %s RUN_NAME [--mesh-only]\n' "$0" >&2
+    exit 2
+fi
+for cmd in blockMesh snappyHexMesh checkMesh surfaceCheck decomposePar mpirun rhoPimpleFoam; do
+    command -v "$cmd" >/dev/null || { printf 'Missing %s\n' "$cmd" >&2; exit 1; }
+done
+script_dir=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$script_dir/runs"
+run_dir="$script_dir/runs/$1"
+mkdir "$run_dir"
+cp -R "$script_dir/case/." "$run_dir/"
+cd "$run_dir"
+cat > run-info.txt <<'INFO'
+OpenFOAM v2506; 3D projectile wake baseline
+Projectile: 20 mm diameter, 42 mm length, pointed elliptical-ogive nose, flat base
+Air: 293.15 K, 101325 Pa, 171.5 m/s (about Mach 0.5)
+Flow: stationary projectile frame; Spalart-Allmaras URANS
+Domain: x -0.10 to 0.20 m; y,z +/-0.06 m
+Simulation duration: 0.006 s; output interval: 0.0001 s; MPI ranks: 4
+INFO
+run()
+{
+    local label=$1
+    shift
+    printf 'Running %s in %s\n' "$label" "$PWD"
+    if ! "$@" > "log.$label" 2>&1; then
+        tail -n 50 "log.$label" >&2
+        exit 1
+    fi
+}
+run surfaceCheck surfaceCheck constant/triSurface/projectile.stl
+run blockMesh blockMesh
+run snappyHexMesh snappyHexMesh -overwrite
+run checkMesh checkMesh
+if ! grep -q 'Mesh OK' log.checkMesh; then
+    tail -n 50 log.checkMesh >&2
+    printf 'Mesh quality check did not report Mesh OK. Solver was not started.\n' >&2
+    exit 1
+fi
+touch projectile.foam
+if [ "${2:-}" = '--mesh-only' ]; then
+    printf 'Mesh-only run complete.\n'
+    exit 0
+fi
+"$script_dir/Solve" "$run_dir"

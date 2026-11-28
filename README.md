@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [Sloshing](experiments/sloshing/README.md) | How does water respond to horizontal harmonic motion in a 75%-full tank? | OpenCFD OpenFOAM v2506, `interFoam` |
 | [3D circular sloshing](experiments/circular-sloshing-3d/README.md) | How does water slosh in a closed cube moving on a horizontal circle? | OpenCFD OpenFOAM v2506, `interFoam` |
+| [3D projectile wake](experiments/projectile-wake-3d/README.md) | What wake forms behind a pointed, flat-base projectile at Mach 0.5? | OpenCFD OpenFOAM v2506, `rhoPimpleFoam` |
 | [Buoyant plume](experiments/buoyant-plume/README.md) | What happens after hot air is injected into a sealed box? | OpenCFD OpenFOAM v2506, `rhoPimpleFoam` |
 
 Load the experiment's OpenFOAM environment, then run its launcher from the repository root.

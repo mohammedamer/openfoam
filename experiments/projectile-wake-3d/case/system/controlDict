@@ -1,0 +1,42 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+application rhoPimpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime 0.006;
+deltaT 1e-6;
+adjustTimeStep yes;
+maxCo 0.4;
+maxDeltaT 2e-6;
+writeControl adjustableRunTime;
+writeInterval 0.0001;
+writeFormat binary;
+writePrecision 8;
+timePrecision 9;
+runTimeModifiable no;
+functions
+{
+    forceCoeffs
+    {
+        type forceCoeffs;
+        libs ("libforces.so");
+        patches (projectile);
+        rho rho;
+        rhoInf 1.205;
+        dragDir (1 0 0);
+        liftDir (0 1 0);
+        pitchAxis (0 0 1);
+        magUInf 171.5;
+        lRef 0.02;
+        Aref 0.00031415926536;
+        CofR (0 0 0);
+        writeControl adjustableRunTime;
+        writeInterval 0.0001;
+    }
+}

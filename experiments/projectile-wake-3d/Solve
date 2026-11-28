@@ -1,0 +1,29 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+if [ "$#" -ne 1 ] || [ ! -d "$1/constant/polyMesh" ]; then
+    printf 'Usage: %s MESHED_RUN_DIR\n' "$0" >&2
+    exit 2
+fi
+for cmd in checkMesh decomposePar mpirun rhoPimpleFoam; do
+    command -v "$cmd" >/dev/null || { printf 'Missing %s\n' "$cmd" >&2; exit 1; }
+done
+cd "$1"
+touch projectile.foam
+if [ -e log.rhoPimpleFoam ] || [ -d processor0 ]; then
+    printf 'Solver output or decomposition already exists in %s\n' "$PWD" >&2
+    exit 1
+fi
+checkMesh > log.checkMesh 2>&1
+if ! grep -q 'Mesh OK' log.checkMesh; then
+    tail -n 50 log.checkMesh >&2
+    exit 1
+fi
+printf 'Decomposing mesh in %s\n' "$PWD"
+decomposePar -force > log.decomposePar 2>&1 || { tail -n 50 log.decomposePar >&2; exit 1; }
+printf 'Running rhoPimpleFoam on four MPI ranks in %s\n' "$PWD"
+mpirun -np 4 rhoPimpleFoam -parallel > log.rhoPimpleFoam 2>&1 || {
+    tail -n 80 log.rhoPimpleFoam >&2
+    exit 1
+}
+printf 'Projectile wake run complete.\n'
