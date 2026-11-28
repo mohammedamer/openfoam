@@ -14,3 +14,18 @@ docker run -d --name circular-sloshing-3d --user "$(id -u):$(id -g)" \
 ```
 
 Results go to `runs/baseline/`. Check progress with `docker logs circular-sloshing-3d` and `tail -f experiments/circular-sloshing-3d/runs/baseline/log.interFoam`.
+
+## Isometric animation
+
+The [PyVista](https://docs.pyvista.org/api/readers/_autosummary/pyvista.popenfoamreader) renderer reads decomposed OpenFOAM snapshots, extracts the `alpha.water = 0.5` free surface, and uses a fixed isometric camera. FFmpeg creates an MP4 and a smaller GIF. Build and launch it from the repository root after the simulation completes:
+
+```bash
+docker build -f experiments/circular-sloshing-3d/Dockerfile.render -t openfoam-sloshing-render-3d:local .
+docker run -d --name circular-sloshing-render --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD,target=/workspace" \
+  --entrypoint /bin/bash openfoam-sloshing-render-3d:local \
+  /workspace/experiments/circular-sloshing-3d/render.sh \
+  /workspace/experiments/circular-sloshing-3d/runs/baseline
+```
+
+The outputs are `runs/baseline/isometric.mp4` and `runs/baseline/isometric.gif`.
