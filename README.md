@@ -13,6 +13,12 @@ Load the experiment's OpenFOAM environment, then run its launcher from the repos
 
 Give each distinct physical setup a directory under `experiments/`. Keep the baseline dictionaries in `case/`, the launcher in `Allrun`, and assumptions and measurement instructions in the experiment README. Store generated cases, logs, and output under `runs/`. Each run gets a copy of its inputs so that later baseline changes leave earlier runs reproducible. Add shared tooling when experiments actually need the same workflow.
 
+## Near-resonance tank sloshing
+
+A 75%-full tank oscillates horizontally at 0.76 Hz with 2.16 mm displacement amplitude. This 20 s run uses a 320 × 128 cross-section mesh. [Case setup and run commands](experiments/sloshing/README.md)
+
+![Water sloshing in a horizontally oscillating tank near resonance](experiments/sloshing/sloshing.gif)
+
 ## Hot-air injection into a sealed box
 
 A floor slot injects 423 K air into a 0.5 m × 0.5 m box initially at 293 K. The inlet closes at 0.5 s. The GIF from the 200 × 200 run shows how the temperature evolves as the plume rises and spreads beneath the lid. [Case setup and run commands](experiments/buoyant-plume/README.md)
