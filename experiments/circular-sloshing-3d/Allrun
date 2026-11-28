@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+export LC_ALL=C
+
+if [ "$#" -ne 1 ] || [[ ! "$1" =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]]; then
+    printf 'Usage: %s RUN_NAME\n' "$0" >&2
+    exit 2
+fi
+for cmd in blockMesh checkMesh setFields decomposePar mpirun interFoam; do
+    command -v "$cmd" >/dev/null || { printf 'Missing %s\n' "$cmd" >&2; exit 1; }
+done
+cd "$(dirname "$0")"
+mkdir -p runs
+mkdir "runs/$1"
+cp -R case/. "runs/$1/"
+cd "runs/$1"
+cat > run-info.txt <<'INFO'
+OpenFOAM v2506
+Tank: closed 1 x 1 x 1 m cube
+Fill: 0.75 m (water), 0.25 m (air)
+Mesh: 64 x 64 x 64 = 262144 cells
+Motion: horizontal circular translation, no rotation
+Amplitude: 0.0016 m; frequency: 0.875645 Hz
+Ramp: half cosine, 2 s; duration: 20 s
+MPI ranks: 4
+INFO
+run() {
+    local label=$1
+    shift
+    printf 'Running %s in %s\n' "$label" "$PWD"
+    if ! "$@" > "log.$label" 2>&1; then
+        tail -n 40 "log.$label" >&2
+        exit 1
+    fi
+}
+run blockMesh blockMesh
+run checkMesh checkMesh
+run setFields setFields
+run decomposePar decomposePar -force
+touch circular-sloshing.foam
+printf 'Running interFoam in %s\n' "$PWD"
+mpirun -np 4 interFoam -parallel > log.interFoam 2>&1 || {
+    tail -n 60 log.interFoam >&2
+    exit 1
+}
