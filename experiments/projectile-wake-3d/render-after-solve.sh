@@ -7,10 +7,23 @@ run_dir="$script_dir/runs/baseline"
 notify="$repo_dir/.agents/skills/notify-openfoam-runs/scripts/notify-container-exit.sh"
 publisher=/home/amer/workspace/ntfy/notify.sh
 
-solver_exit=$(docker wait projectile-wake-solve)
-if [ "$solver_exit" != 0 ]; then
-    printf 'Solver exited with code %s; skipping animation.\n' "$solver_exit" >&2
+if [ "${1:-}" = '--render-now' ]; then
+    solver_exit=0
+elif [ "$#" -eq 0 ]; then
+    solver_exit=$(docker wait projectile-wake-solve)
+else
+    printf 'Usage: %s [--render-now]\n' "$0" >&2
+    exit 2
+fi
+# Check the actual simulation result. A wrapper can fail after OpenFOAM has
+# written and finalized every time step, as happened in the first run.
+if [ ! -d "$run_dir/processor0/0.006" ] || \
+   ! grep -q 'Finalising parallel run' "$run_dir/log.rhoPimpleFoam"; then
+    printf 'No complete 6 ms solver result; skipping animation.\n' >&2
     exit 1
+fi
+if [ "$solver_exit" != 0 ]; then
+    printf 'Solver wrapper exited with code %s, but complete results exist; rendering them.\n' "$solver_exit" >&2
 fi
 if ! docker build --quiet -f "$script_dir/Dockerfile.render" \
     -t openfoam-projectile-render:local "$repo_dir" > "$run_dir/log.renderBuild" 2>&1; then

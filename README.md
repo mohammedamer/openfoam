@@ -27,6 +27,14 @@ A closed 1 m cube, 75% full of water, follows a 1.6 mm radius horizontal orbit n
 
 ![Isometric view of water sloshing inside a closed cube moving on a horizontal circle](experiments/circular-sloshing-3d/circular-sloshing.gif)
 
+## 3D projectile wake at Mach 0.5
+
+A pointed, flat-base projectile with a 20 mm diameter and 42 mm length sits in a 171.5 m/s air stream. The 6 ms transient run shows the velocity-deficit wake in 3D and the temperature field on a center-plane slice. [Case setup and run commands](experiments/projectile-wake-3d/README.md)
+
+![Three-dimensional low-speed wake behind the projectile at Mach 0.5](experiments/projectile-wake-3d/wake.gif)
+
+![Air temperature around and behind the projectile, rendered with inferno colors](experiments/projectile-wake-3d/temperature-inferno.gif)
+
 ## Hot-air injection into a sealed box
 
 A floor slot continuously injects 423 K air at 0.5 m/s into a 0.5 m × 0.5 m box initially at 293 K. The GIF shows the 200 × 200 mesh over the 4 s run as the hot plume rises and spreads beneath the lid. [Case setup and run commands](experiments/buoyant-plume/README.md)

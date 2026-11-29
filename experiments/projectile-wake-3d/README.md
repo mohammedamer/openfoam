@@ -2,7 +2,7 @@
 
 This experiment treats the sketched projectile as a body of revolution, with the pointed nose upstream and a flat base downstream. The baseline uses a 20 mm diameter and 42 mm overall length. The tip is at x = -21 mm and the base at x = +21 mm. The nose profile is a half-ellipse; the flat base is capped. These dimensions are provisional because the sketch gives no scale.
 
-The projectile is fixed in the computational frame while air enters at 171.5 m/s, approximately Mach 0.5 at 293.15 K. The inlet pressure is initialized at 101325 Pa. The flow is modeled with `rhoPimpleFoam` and Spalart-Allmaras unsteady RANS. The 3D domain reaches about 4 diameters upstream of the tip and 9 diameters downstream of the base, with side boundaries 6 diameters from the axis. `snappyHexMesh` refines the body and near wake from a 4 mm background mesh. The run lasts 6 ms and saves fields every 0.1 ms for a future wake animation.
+The projectile is fixed in the computational frame while air enters at 171.5 m/s, approximately Mach 0.5 at 293.15 K. The inlet pressure is initialized at 101325 Pa. The flow is modeled with `rhoPimpleFoam` and Spalart-Allmaras unsteady RANS. The 3D domain reaches about 4 diameters upstream of the tip and 9 diameters downstream of the base, with side boundaries 6 diameters from the axis. `snappyHexMesh` refines the body and near wake from a 4 mm background mesh. The run lasts 6 ms and saves fields every 0.1 ms for animation.
 
 The mesh and turbulence setup prioritize a visible 3D wake on a modest desktop. No boundary-layer prism layers are used, so drag and wall shear should be treated as exploratory until mesh and model convergence studies are done. The flow is at zero angle of attack, without spin or gravity.
 
@@ -40,3 +40,31 @@ For an unattended run, `render-after-solve.sh` waits for `projectile-wake-solve`
 systemd-run --user --collect --unit=projectile-wake-render-pipeline \
   "$PWD/experiments/projectile-wake-3d/render-after-solve.sh"
 ```
+
+If the solver has already produced a complete 6 ms result but its wrapper failed afterward, start only the render stage with `render-after-solve.sh --render-now` through `systemd-run --user --collect`. The script verifies the final snapshot and solver log before rendering.
+
+## Pressure and temperature animations
+
+`animate.py` also supports `--field pressure` and `--field temperature`. Both show a fixed axial center-plane slice around the projectile. Pressure uses inferno colors for change relative to 101325 Pa on a fixed ±20 kPa scale; temperature uses inferno colors on a fixed 278–310 K scale. Darker means lower pressure or temperature, and brighter means higher. The field values come from the completed 3D solution.
+
+Export both MP4s and GIFs in detached Docker after the solver finishes:
+
+```bash
+docker run -d --name projectile-field-renders --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD,target=/workspace" \
+  --entrypoint /bin/bash openfoam-projectile-render:local \
+  /workspace/experiments/projectile-wake-3d/render-fields.sh \
+  /workspace/experiments/projectile-wake-3d/runs/baseline
+```
+
+This writes `pressure.mp4`, `pressure.gif`, `temperature.mp4`, and `temperature.gif` inside the run directory.
+
+To rerender only one field, pass `pressure` or `temperature` as a second argument to `render-fields.sh`.
+
+## Results
+
+The completed baseline run is illustrated by the 3D wake and inferno temperature GIFs below.
+
+![Three-dimensional low-speed wake behind the projectile](wake.gif)
+
+![Air temperature on the center-plane slice in inferno colors](temperature-inferno.gif)
